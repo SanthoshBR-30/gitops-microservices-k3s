@@ -1,0 +1,13 @@
+kustomize:
+  images:
+  - ghcr.io/santhoshbr-30/microservices-demo/adservice=ghcr.io/santhoshbr-30/microservices-demo/adservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/cartservice=ghcr.io/santhoshbr-30/microservices-demo/cartservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/checkoutservice=ghcr.io/santhoshbr-30/microservices-demo/checkoutservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/currencyservice=ghcr.io/santhoshbr-30/microservices-demo/currencyservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/emailservice=ghcr.io/santhoshbr-30/microservices-demo/emailservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/frontend=ghcr.io/santhoshbr-30/microservices-demo/frontend:sha-309d9f9c95445d105277277e15f9d0098d2ab403
+  - ghcr.io/santhoshbr-30/microservices-demo/loadgenerator=ghcr.io/santhoshbr-30/microservices-demo/loadgenerator:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/paymentservice=ghcr.io/santhoshbr-30/microservices-demo/paymentservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice=ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/recommendationservice=ghcr.io/santhoshbr-30/microservices-demo/recommendationservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
+  - ghcr.io/santhoshbr-30/microservices-demo/shippingservice=ghcr.io/santhoshbr-30/microservices-demo/shippingservice:sha-75c9a315d629039bbc12220b77a4d02c2cd831a6
