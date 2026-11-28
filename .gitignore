@@ -5,8 +5,6 @@
 .kubernetes-manifests-*/
 .project
 .skaffold-*.yaml
-.terraform.lock.hcl
-.terraform/*
 .venv/
 .vs/
 .vscode/
@@ -27,4 +25,3 @@ pkg/
 release/wi-kubernetes-manifests.yaml
 vendor/
 *.pem
-.terraform

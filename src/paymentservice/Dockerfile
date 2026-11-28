@@ -14,8 +14,7 @@
 
 FROM --platform=$BUILDPLATFORM node:20.20.0-alpine@sha256:3960ed74dfe320a67bf8da9555b6bade25ebda2b22b6081d2f60fd7d5d430e9c AS builder
 
-# Some packages (e.g. @google-cloud/profiler) require additional
-# deps for post-install scripts
+# Build tools are required for native Node.js dependencies.
 RUN apk add --update --no-cache \
     python3 \
     make \

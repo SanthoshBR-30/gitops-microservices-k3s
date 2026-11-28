@@ -5,6 +5,13 @@ metadata:
   namespace: argocd
 spec:
   namespace: argocd
+  # GHCR pull credentials: create a kubernetes.io/dockerconfigjson Secret named
+  # ghcr-creds in namespace argocd (docker login to ghcr.io). Do not commit a
+  # token or password. Helm values reference it as pullsecret:argocd/ghcr-creds.
+  writeBackConfig:
+    method: git
+    gitConfig:
+      branch: main
   applicationRefs:
     - namePattern: "boutique-*"
 
@@ -14,35 +21,34 @@ spec:
 
       images:
         - alias: adservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/adservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/adservice
 
         - alias: cartservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/cartservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/cartservice
 
         - alias: checkoutservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/checkoutservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/checkoutservice
 
         - alias: currencyservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/currencyservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/currencyservice
 
         - alias: emailservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/emailservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/emailservice
 
         - alias: frontend
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/frontend
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/frontend
 
         - alias: paymentservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/paymentservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/paymentservice
 
         - alias: productcatalogservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/productcatalogservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/productcatalogservice
 
         - alias: recommendationservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/recommendationservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/recommendationservice
 
         - alias: shippingservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/shippingservice
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/shippingservice
 
         - alias: loadgenerator
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/loadgenerator
-
+          imageName: ghcr.io/SanthoshBR-30/microservices-demo/loadgenerator

@@ -1,5 +1,11 @@
 # Project Introduction
 
+## Local k3s deployment (non-AWS)
+
+This repository is configured for a single-node k3s cluster on WSL2, using Envoy Gateway, GHCR images, and `localtest.me` hostnames. The shared `main-gateway` serves HTTP on port 80; TLS and cloud DNS are not used.
+
+The local configuration replaces AWS EKS/VPC/bastion Terraform, ALB/TargetGroupConfiguration resources, Route53/ExternalDNS, and EBS storage with Envoy Gateway HTTPRoutes, GHCR images, and k3s `local-path` storage. ArgoCD is reached at `argocd.localtest.me`; the Boutique app is at `app.localtest.me`.
+
 # Intro to Online Boutique App
 
 This is a type of e-commerce platform, but unlike Amazon-type stores, it focuses on:
@@ -97,17 +103,17 @@ They are built using **Microservices Architecture**.
 
 | **Service** | **Language** | **Description** |
 | --- | --- | --- |
-| [frontend](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/frontend) | Go | Exposes an HTTP server to serve the website. Does not require signup/login and generates session IDs for all users automatically. |
-| [cartservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/cartservice) | C# | Stores the items in the user's shopping cart in Redis and retrieves it. |
-| [productcatalogservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/productcatalogservice) | Go | Provides the list of products from a JSON file and ability to search products and get individual products. |
-| [currencyservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/currencyservice) | Node.js | Converts one money amount to another currency. Uses real values fetched from European Central Bank. It's the highest QPS service. |
-| [paymentservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/paymentservice) | Node.js | Charges the given credit card info (mock) with the given amount and returns a transaction ID. |
-| [shippingservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/shippingservice) | Go | Gives shipping cost estimates based on the shopping cart. Ships items to the given address (mock) |
-| [emailservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/emailservice) | Python | Sends users an order confirmation email (mock). |
-| [checkoutservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/checkoutservice) | Go | Retrieves user cart, prepares order and orchestrates the payment, shipping and the email notification. |
-| [recommendationservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/recommendationservice) | Python | Recommends other products based on what's given in the cart. |
-| [adservice](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/adservice) | Java | Provides text ads based on given context words. |
-| [loadgenerator](https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo/blob/main/src/loadgenerator) | Python/Locust | Continuously sends requests imitating realistic user shopping flows to the frontend. |
+| [frontend](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/frontend) | Go | Exposes an HTTP server to serve the website. Does not require signup/login and generates session IDs for all users automatically. |
+| [cartservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/cartservice) | C# | Stores the items in the user's shopping cart in Redis and retrieves it. |
+| [productcatalogservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/productcatalogservice) | Go | Provides the list of products from a JSON file and ability to search products and get individual products. |
+| [currencyservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/currencyservice) | Node.js | Converts one money amount to another currency. Uses real values fetched from European Central Bank. It's the highest QPS service. |
+| [paymentservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/paymentservice) | Node.js | Charges the given credit card info (mock) with the given amount and returns a transaction ID. |
+| [shippingservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/shippingservice) | Go | Gives shipping cost estimates based on the shopping cart. Ships items to the given address (mock) |
+| [emailservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/emailservice) | Python | Sends users an order confirmation email (mock). |
+| [checkoutservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/checkoutservice) | Go | Retrieves user cart, prepares order and orchestrates the payment, shipping and the email notification. |
+| [recommendationservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/recommendationservice) | Python | Recommends other products based on what's given in the cart. |
+| [adservice](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/adservice) | Java | Provides text ads based on given context words. |
+| [loadgenerator](https://github.com/SanthoshBR-30/gitops-microservices-k3s/blob/main/src/loadgenerator) | Python/Locust | Continuously sends requests imitating realistic user shopping flows to the frontend. |
 
 Screenshots:
 
@@ -284,510 +290,17 @@ There is **NO dedicated “orders database”**.
 ---
 # Implementation
 
-## Install tools in Local Machine
+This repository is configured for the local k3s environment described at the top of this README. It assumes k3s, Envoy Gateway, Argo CD, and the shared `main-gateway` are already installed. Images are pulled from GHCR; create the `ghcr-creds` Secret in namespace `argocd` out of band if the packages are private. Never commit registry credentials.
 
-- AWS CLI
-- Terraform in your local machine
-- Create an IAM user and create access key and secret access key for the user and do `aws configure`
-
-Clone the repo:
+To register the Boutique application with Argo CD:
 
 ```bash
-https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo.git
+kubectl apply -f argocd/argocd-apps/boutique-app.yaml
 ```
 
-chnage directory to terraform:
+The Argo CD Application tracks this repository's `main` branch and deploys the root Kustomize configuration into `boutique-app`. The app HTTPRoute is included with those manifests and uses the existing `main-gateway`.
 
-```bash
-cd Production-Grade_GitOps-Driven_Microservices-Demo/terraform/
-```
-
-## Terraform Run
-
-Clone te repo , `cd` to `terraform` directory. Do
-
-```bash
-terraform init
-Terraform plan 
-```
-
-Verify the resources and then do
-
-```bash
-terraform apply
-```
-
-After apply you should see the bastion host’s public IP as outputs.
-
-At the current directory you would see the instance’s private key as well
-
-## Set up Terraform Remote Backend (Optional)
-
-Create a bucket using Console or AWS CLI.
-
-```bash
-aws s3api create-bucket \
-  --bucket devopsdock-terraform-backend-bucket \
-  --region us-east-1
-```
-
-Enable versioning and bucket encryption:
-
-```bash
-# Enable versioning
-aws s3api put-bucket-versioning \
-  --bucket devopsdock-terraform-backend-bucket \
-  --versioning-configuration Status=Enabled
-
-# Enable encryption
-aws s3api put-bucket-encryption \
-  --bucket devopsdock-terraform-backend-bucket \
-  --server-side-encryption-configuration '{
-    "Rules":[{
-      "ApplyServerSideEncryptionByDefault":{
-        "SSEAlgorithm":"AES256"
-      }
-    }]
-  }'
-
-```
-
-Add this below backend block in `terraform.tf` file
-
-```bash
-terraform {
-  backend "s3" {
-    bucket = "devopsdock-terraform-backend-bucket"
-    key    = "s3-backend"
-    region = "us-east-1"
-  }
-}
-```
-
-Run `terraform init` to initialize it again.
-
-As we already have the tfstate file locally you would see something similar , i.e move your state to backend.
-
-Example Output:
-
-```bash
- Initializing the backend...
-Do you want to copy existing state to the new backend?
-  Pre-existing state was found while migrating the previous "local" backend to the
-  newly configured "s3" backend. No existing state was found in the newly
-  configured "s3" backend. Do you want to copy this state to the new "s3"
-  backend? Enter "yes" to copy and "no" to start with an empty state.
-
-  Enter a value: 
-```
-
-Type “Yes”, The backend will move to s3.
-
-Now the state will be reading from s3 backend.
-
-## Bastion Host Configuration
-
-SSH to the Bastion host from the same terraform directory as it creates the private key in the same directory.
-
-```bash
-ssh -i bastion-key.pem ubuntu@<publicIP>
-```
-
-Now install the below tools  in the Bastion Host:
-
-- AWS CLI
-- kubectl client
-- HELM
-- eksctl
-
-**Installation Resource Docs**
-
-- [https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-- [https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/#install-using-native-package-management)
-- [https://helm.sh/docs/intro/install/](https://helm.sh/docs/intro/install/)
-- [https://docs.aws.amazon.com/eks/latest/eksctl/installation.html](https://docs.aws.amazon.com/eks/latest/eksctl/installation.html)
-
-Do `aws configure` and set up with the access and secret access keys , You can use the same access and secret access key which you set it up in the local.
-
-Then, import the kubeconfig file by putting the below command.
-
-```bash
-aws eks update-kubeconfig --region <your-region> --name <your-cluster-name> 
-```
-
-After added the context check:
-
-```bash
-kubectl get nodes
-```
-
-Expected Output:
-
-```bash
-kubectl get nodes
-NAME                         STATUS   ROLES    AGE    VERSION
-ip-10-0-1-248.ec2.internal   Ready    <none>   100m   v1.33.5-eks-ecaa3a6
-ip-10-0-2-138.ec2.internal   Ready    <none>   100m   v1.33.5-eks-ecaa3a6
-```
-
-## Install **AWS Load Balancer Controller**
-
-Docs: [https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html](https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html)
-
-[https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/deploy/installation/](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/deploy/installation/)
-
-Create an IAM OIDC provider. You can skip this step if you already have one for your cluster. In our case this is done at the terraform level.
-
-```bash
-eksctl utils associate-iam-oidc-provider \
-    --region <region-code> \
-    --cluster <your-cluster-name> \
-    --approve
-```
-
-**Create IAM role using `eksctl`.**
-
-1. Download an IAM policy for the AWS Load Balancer Controller that allows it to make calls to AWS APIs on your behalf.
-    
-    ```bash
-    curl -O https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.14.1/docs/install/iam_policy.json
-    ```
-    
-2. Create an IAM policy using the policy downloaded in the previous step.
-    
-    ```bash
-    aws iam create-policy \
-        --policy-name AWSLoadBalancerControllerIAMPolicy \
-        --policy-document file://iam_policy.json
-    ```
-    
-3. Replace the values for cluster name, region code, and account ID.
-    
-    ```bash
-    eksctl create iamserviceaccount \
-        --cluster=<cluster-name> \
-        --namespace=kube-system \
-        --name=aws-load-balancer-controller \
-        --attach-policy-arn=arn:aws:iam::<AWS_ACCOUNT_ID>:policy/AWSLoadBalancerControllerIAMPolicy \
-        --override-existing-serviceaccounts \
-        --region <aws-region-code> \
-        --approve
-    ```
-    
-
-**Install AWS Load Balancer Controller**
-
-1. Add the `eks-charts` Helm chart repository. AWS maintains [this repository](https://github.com/aws/eks-charts) on GitHub.
-    
-    ```bash
-    helm repo add eks https://aws.github.io/eks-charts
-    ```
-    
-2. Update your local repo to make sure that you have the most recent charts.
-    
-    ```bash
-    helm repo update eks
-    ```
-    
-3. Install the AWS Load Balancer Controller.
-    - `-set region=region-code`
-    - `-set vpcId=vpc-xxxxxxxx`
-        
-        Replace `*my-cluster*` with the name of your cluster. In the following command, `aws-load-balancer-controller` is the Kubernetes service account that you created in a previous step.
-        
-        ```bash
-        helm upgrade -i aws-load-balancer-controller eks/aws-load-balancer-controller \
-          -n kube-system \
-          --set clusterName=test-terraform-cluster \
-          --set region=us-east-1 \
-          --set vpcId=vpc-045ed20a9ec483107 \
-          --set serviceAccount.create=false \
-          --set serviceAccount.name=aws-load-balancer-controller \
-          --set controllerConfig.featureGates.NLBGatewayAPI=true \
-          --set controllerConfig.featureGates.ALBGatewayAPI=true \
-          --version 3.0.0
-        ```
-        
-
-**Verify that the controller is installed**
-
-1. Verify that the controller is installed.
-    
-    ```bash
-    kubectl get deployment -n kube-system aws-load-balancer-controller
-    ```
-    
-    An example output is as follows.
-    
-    ```bash
-    NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
-    aws-load-balancer-controller   2/2     2            2           84s
-    ```
-    
-
-## Gateway API
-
-Docs: [https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/gateway/l7gateway/](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/gateway/l7gateway/)
-
-Installation of Gateway API CRDs
-
-- Standard Gateway API CRDs:  [REQUIRED]
-    
-    ```bash
-    kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/standard-install.yaml
-    ```
-    
-- Experimental Gateway API CRDs:  [OPTIONAL: Used for L4 Routes]
-    
-    ```bash
-    kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.3.0/experimental-install.yaml
-    ```
-    
-- Installation of LBC Gateway API specific CRDs:
-    
-    ```bash
-    kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/refs/heads/main/config/crd/gateway/gateway-crds.yaml
-    ```
-    
-
-> [!NOTE]
->
->All the configs are already availbale in their respective directories, We can use them or copy from this guide and configure on your own.
-
-Create a gateway class:
-
-`gateway-class.yaml`
-
-```bash
-# alb-gatewayclass.yaml
-apiVersion: gateway.networking.k8s.io/v1beta1
-kind: GatewayClass
-metadata:
-  name: aws-alb-gateway-class
-spec:
-  controllerName: gateway.k8s.aws/alb
-```
-
-apply the manifest:
-
-```bash
-kubectl apply -f gateway-class.yaml
-```
-
-Create the Load balancer configuration:
-
-This is required for AWS LBC controller and might not be required for othe rgateway api controller.
-
-`alb-config.yaml`
-
-```bash
-# lbconfig.yaml
-apiVersion: gateway.k8s.aws/v1beta1
-kind: LoadBalancerConfiguration
-metadata:
-  name: app-gw-lbconfig
-  namespace: default
-spec:
-  scheme: internet-facing
-  listenerConfigurations:
-    - protocolPort: HTTPS:443
-      defaultCertificate: <certificate arn>
-```
-
-Apply :
-
-```bash
-kubectl apply -f alb-config.yaml
-```
-
-**Create the gateway:**
-
-`gateway.yaml`
-
-```bash
-# my-alb-gateway.yaml
-apiVersion: gateway.networking.k8s.io/v1beta1
-kind: Gateway
-metadata:
-  name: app-alb-gateway
-  namespace: default
-spec:
-  gatewayClassName: aws-alb-gateway-class
-  infrastructure:
-    parametersRef:
-      kind: LoadBalancerConfiguration
-      name: app-gw-lbconfig
-      group: gateway.k8s.aws
-  listeners:
-  - name: http
-    protocol: HTTP
-    port: 80
-    hostname: "*.devopsdock.site"
-    allowedRoutes:
-      namespaces:
-        from: All
-  - name: https
-    protocol: HTTPS
-    hostname: "*.devopsdock.site"
-    port: 443
-    allowedRoutes:
-      namespaces:
-        from: All
-```
-
-Apply Gateway manifests:
-
-```bash
-kubectl apply -f gateway.yaml
-```
-
-Verify the gateway and the load balancer in the AWS UI.
-
-```bash
-kubectl get gateway
-
-NAME              CLASS                   ADDRESS                                                                  PROGRAMMED   AGE
-app-alb-gateway   aws-alb-gateway-class   k8s-default-appalbga-65aa25bc91-1838810992.us-east-1.elb.amazonaws.com   Unknown      5s
-```
-
-## **Deploying External DNS:**
-
-Docs: 
-
-- [https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/aws.md#using-helm-with-oidc](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/aws.md#using-helm-with-oidc)
-- [https://kubernetes-sigs.github.io/external-dns/v0.13.1/tutorials/gateway-api/#manifest-with-rbac](https://kubernetes-sigs.github.io/external-dns/v0.13.1/tutorials/gateway-api/#manifest-with-rbac) (How to setup with GatewayAPI)
-
-Create a file with below content for IAM policy:
-
-vi `policy.json`
-
-```bash
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "route53:ChangeResourceRecordSets",
-        "route53:ListResourceRecordSets",
-        "route53:ListTagsForResources"
-      ],
-      "Resource": [
-        "arn:aws:route53:::hostedzone/*"
-      ]
-    },
-    {
-      "Effect": "Allow",
-      "Action": [
-        "route53:ListHostedZones"
-      ],
-      "Resource": [
-        "*"
-      ]
-    }
-  ]
-}
-```
-
-Create policy from the policy document
-
-```bash
-aws iam create-policy --policy-name "AllowExternalDNSUpdates" --policy-document file://policy.json
-
-# example: arn:aws:iam::XXXXXXXXXXXX:policy/AllowExternalDNSUpdates
-export POLICY_ARN=$(aws iam list-policies \
- --query 'Policies[?PolicyName==`AllowExternalDNSUpdates`].Arn' --output text)
- 
-export EKS_CLUSTER_NAME=test-terraform-cluster
-```
-
-## **We will use pod identity agent for the external dns setup:**
-
-We have created this addon while creating the cluster, so igonre this step.
-
-**Check Pod Identity Agent is enabled**
-
-This method requires the `Pod Identity Agent` installed on the cluster, hence the AWS EKS add-on `eks-pod-identity-agent`. Pod identity associations is running an agent as a daemonset on the worker nodes.
-
-It is also possible to create the add-on using `eksctl`
-
-```
-eksctl create addon --cluster $EKS_CLUSTER_NAME --name eks-pod-identity-agent
-```
-
-**Create an IAM role bound to a service account**
-
-**Use eksctl with eksctl created EKS cluster**
-
-If `eksctl` was used to provision the EKS cluster, you can perform all of these steps with the following command:
-
-Create a namespace:
-
-```bash
-kubectl create ns external-dns
-```
-
-```bash
-eksctl create podidentityassociation \
-  --cluster $EKS_CLUSTER_NAME \
-  --namespace external-dns \
-  --service-account-name external-dns \
-  --role-name external-dns-pod-identity-role \
-  --permission-policy-arns $POLICY_ARN
-```
-
-**Deploy ExternalDNS using Pod Identity**
-
-Unlike the IRSA method, Pod Identity requires no further steps, nor service account annotations, since the pod identity association will bind the service account to the given IAM role, hence to a policy holding the requested set of permissions. The EKS Pod Identity Agent handles credential injection at runtime.
-
-Add the Repo:
-
-```bash
-helm repo add external-dns https://kubernetes-sigs.github.io/external-dns/
-```
-
-Deploy in a separte Namespace:
-
-```bash
-helm install external-dns external-dns/external-dns -n external-dns --version 1.20.0
-```
-
-Verify:
-
-```bash
-kubectl get pod -n external-dns
-```
-
-Output:
-
-```bash
-NAME                            READY   STATUS    RESTARTS   AGE
-external-dns-6f95d4687d-6tc2g   1/1     Running   0          94s
-```
-
-Get the values file:
-
-```bash
-helm show values external-dns/external-dns --version 1.20.0 > external-dns-values-1.20.0.yaml
-```
-
-Edit the value:
-
-```bash
-sources:
-  - service
-  - ingress
-  - gateway-httproute
-  - gateway-tlsroute
-  - gateway-tcproute
-  - gateway-udproute
-```
-
-Upgrade the install:
-
-```bash
-helm upgrade -i external-dns external-dns/external-dns -f external-dns-values-1.20.0.yaml -n external-dns --version 1.20.0
-```
+Grafana, Prometheus, and Kibana routes are separate manifests under `observability/`; apply them only when those services are installed in the indicated namespaces. `gateway-api-manifests/` defines the expected shared GatewayClass and Gateway for reference, but this local setup already provides them.
 
 ## Deploy ArgoCD
 
@@ -809,7 +322,7 @@ Modify the values file:
 
 Add this ”`server.insecure: true`”  line explicitly :
 
-If TLS is terminated at the **Ingress / Load Balancer**, ArgoCD should run in **insecure mode** internally.
+For the local HTTP Gateway, ArgoCD runs in insecure mode behind the shared Envoy Gateway.
 
 ```bash
   params:
@@ -838,7 +351,7 @@ configs:
 ```bash
   httproute:
     # -- Enable HTTPRoute resource for Argo CD server (Gateway API)
-    enabled: true
+    enabled: false
     # -- Additional HTTPRoute labels
     labels: {}
     # -- Additional HTTPRoute annotations
@@ -847,13 +360,13 @@ configs:
     ## Must reference an existing Gateway
     # @default -- `[]` (See [values.yaml])
     parentRefs:
-      - name: app-alb-gateway
-        namespace: default
-        sectionName: https
+      - name: main-gateway
+        namespace: envoy-gateway-system
+        sectionName: http
     # -- List of hostnames for the HTTPRoute
     # @default -- `[]` (See [values.yaml])
     hostnames:
-      - argocd.devopsdock.site
+      - argocd.localtest.me
     # -- HTTPRoute rules configuration
     # @default -- `[]` (See [values.yaml])
     rules:
@@ -866,138 +379,15 @@ configs:
 Install the chart:
 
 ```bash
-helm install argo-cd argo/argo-cd -n argocd -f argocd-values-9.4.0.yaml --version 9.4.0 --create-namespace
+helm upgrade --install argocd argo/argo-cd -n argocd -f argocd-values-9.4.0.yaml --version 9.4.0 --create-namespace
 ```
 
-Add Target group config:
-
-`target-grp-config.yaml`
-
-```bash
-apiVersion: gateway.k8s.aws/v1beta1
-kind: TargetGroupConfiguration
-metadata:
-  name: argo-tg-config
-  namespace: argocd
-spec:
-  targetReference:
-    name: argo-cd-argocd-server
-  defaultConfiguration:
-    targetType: ip
-```
-
-Apply:
-
-```bash
-kubectl apply -f target-grp-config.yaml 
-```
-
-
-> [!NOTE]
->`TargetGroupConfiguration` is **ONLY** for:
->
->- ✅ **AWS Load Balancer Controller (LBC)**
->- ✅ **Gateway API backed by AWS ALB / NLB**
->
->It is **NOT required** (and not even used) by:
->
->- ❌ **kgateway**
->- ❌ Istio
->- ❌ Kong
->- ❌ NGINX Gateway / Ingress
->- ❌ Any non-AWS controller
->
->So when you tried **kgateway**, it worked without this — that’s expected.
->
->---
->
->## Why this resource exists (AWS-specific problem)
->
->AWS ALB / NLB have a **hard distinction** that most gateways don’t:
->
->| Target type | Meaning |
->| --- | --- |
->| `instance` | Send traffic to **EC2 nodes** |
->| `ip` | Send traffic directly to **pod IPs** |
->
->Kubernetes **does not express this concept natively**.
->
->So AWS had to invent a CRD to answer:
->
->> “How should I register targets for this Service?”
->> 
->
->That CRD is:
->
->```yaml
->TargetGroupConfiguration
->```
->
->Other gateways don’t have this problem because they:
->
->- proxy inside the cluster
->- don’t integrate directly with AWS ELB target groups
->
->---
->
->## Controller comparison (this is the key insight)
->
->| Gateway / Controller | Needs TargetGroupConfiguration? | Why |
->| --- | --- | --- |
->| **AWS LBC (ALB / NLB)** | ✅ YES | ELB target type must be explicit |
->| **AWS Gateway API (ALB)** | ✅ YES | Same controller underneath |
->| **kgateway** | ❌ NO | Pure in-cluster proxy |
->| **Istio Gateway** | ❌ NO | Envoy → Service |
->| **NGINX Gateway** | ❌ NO | NGINX → Service |
->| **Kong Gateway** | ❌ NO | Kong → Service |
->
->So what you observed is **exactly correct behavior**.
->
->---
->
->## Why it only shows up with Gateway API (and not always with Ingress)
->
->This trips people up:
->
->- With **Ingress**, AWS LBC often **auto-infers** target type
->- With **Gateway API**, AWS requires **explicit config**
->
->From AWS docs (paraphrased):
->
->> Gateway API requires explicit target group configuration for deterministic behavior.
->> 
->
->That’s why your Gateway worked *only after* adding `TargetGroupConfiguration`.
->
->---
->
->## Mental model to keep forever
->
->> If traffic goes directly from AWS ELB → Kubernetes pods, you need TargetGroupConfiguration.
->> 
->- AWS ELB → Pod IPs → ✅ required
->- Pod → Pod (proxy) → ❌ not required
->
->---
->
->## Practical rule you can use
->
->When using:
->
->- **GatewayClass = `aws-alb-gateway-class`**
->- **Service type = ClusterIP**
->- **Target type = ip**
->
->👉 **TargetGroupConfiguration is mandatory**
->
->For anything else → ignore it.
-
-
+The local route is maintained separately at `argocd/httproute.yaml`; no cloud target-group configuration is needed.
 
 Access directly in the browser:
 
 ```bash
-https://argocd.devopsdock.site
+http://argocd.localtest.me
 ```
 
 To get the password and user:
@@ -1013,11 +403,7 @@ user:admin
 
 You can change the auto generated password.
 
-Login → User info → Update Password 
-
-```bash
-Argocd@xxx #Demo password
-```
+Login → User info → Update Password
 
 ## Now Lets set up the CI part in Github Action.
 
@@ -1246,120 +632,7 @@ In the earlier step we have installed and exposed the argocd.
 
 Our application code , helm chart and Helm values are already in the repo.
 
-Additionally to expose our application via Gateway API we need `httproute` and `targetgroupconfiguration` files which you can keep in the separate directory in the root.
-
-In our case i kept in `microservices-extra-kube-manifests/` folder in the root directory.
-
-- **Create target group configurations for the app `frontend` service.**
-    
-    `microservices-extra-kube-manifests/target-grp.yaml`
-    
-    ```bash
-    #target group configuration
-    apiVersion: gateway.k8s.aws/v1beta1
-    kind: TargetGroupConfiguration
-    metadata:
-      name: app-tg-config
-      namespace: boutique-app
-    spec:
-      targetReference:
-        name: frontend
-      defaultConfiguration:
-        targetType: ip
-    ```
-  
-    
-- **Create the HTTProute for the app so that it will get attached with the gateway and add as a listener in the load balancer.**
-    
-    `microservices-extra-kube-manifests/HTTProute.yaml` 
-    
-    ```bash
-    apiVersion: gateway.networking.k8s.io/v1beta1
-    kind: HTTPRoute
-    metadata:
-      name: http-app-route
-      namespace: boutique-app
-    spec:
-      hostnames:
-        - "app.devopsdock.site"
-      parentRefs:
-      - group: gateway.networking.k8s.io
-        namespace: default
-        kind: Gateway
-        name: app-alb-gateway
-        sectionName: http
-      - group: gateway.networking.k8s.io
-        namespace: default
-        kind: Gateway
-        name: app-alb-gateway
-        sectionName: https
-      rules:
-      - backendRefs:
-        - name: frontend
-          port: 80
-    ```
-    
-- ArgoCD can deploy **multiple sources from one repo** inside a single Application using `Kustomize`.
-- Kustomize render it as a single manifest file.
-
-So first Lets create kustomization config and we will attach that as source.
-
-### Why This Is The Best Pattern
-
-Because you get:
-
-### ✔ Helm remains reusable
-
-You can publish it later.
-
-### ✔ Infra-specific resources stay outside
-
-`HTTPRoute`, `TargetGroupBinding` are **environment-specific**, not app-specific.
-
-### ✔ Cleaner GitOps
-
-Separation of concerns.
-
-Think like this:
-
-👉 Helm = Application
-
-👉 Extra manifests = Platform / Networking layer
-
-> [!IMPORTANT]
->
->**You do NOT need to install Kustomize in the cluster.**
->
->👉 **Argo CD has built-in support for Kustomize.**
->
->It renders Kustomize manifests internally inside the Argo CD repo-server before applying them to the cluster.
->
-
-
-Create a kustomize config file
-
-- Do NOT apply this file manually
-- You commit this file to Git.
-- Then ArgoCD does everything.
-
-**`kustomization.yaml`  (Root Dir)**
-
-```bash
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-
-resources:
-  - microservices-extra-kube-manifests/HTTProute.yaml
-  - microservices-extra-kube-manifests/target-grp.yaml
-
-helmCharts:
-  - name: boutique-app
-    repo: oci://ghcr.io/laxmikantagiri/onlineboutique
-    version: 0.10.4
-    releaseName: boutique-app
-    namespace: boutique-app
-    valuesFile: helm-chart/values.yaml
-```
+The current root `kustomization.yaml` renders the in-repository Helm chart and the app HTTPRoute. The route at `microservices-extra-kube-manifests/HTTProute.yaml` sends `app.localtest.me` to the frontend Service through the shared `main-gateway`; no cloud-specific target-group resource is required.
 
 > [!TIP]
 >
@@ -1392,8 +665,8 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/laxmikantagiri/Production-Grade_GitOps-Driven_Microservices-Demo.git
-    targetRevision: HEAD
+    repoURL: https://github.com/SanthoshBR-30/gitops-microservices-k3s.git
+    targetRevision: main
     path: .
 
   destination:
@@ -1428,7 +701,7 @@ So whenever CI part is done and the image is pushed to the registry the same ima
 #currently using the the older version of the image "v0.10.4"
 kubectl describe po frontend-7dd5db5f5-xb7g8 -n boutique-app | grep "image"
 
-Normal  Pulled     51m   kubelet            spec.containers{server}: Container image "ghcr.io/laxmikantagiri/microservices-demo/frontend:v0.10.4" already present on machine
+Normal  Pulled     51m   kubelet            spec.containers{server}: Container image "ghcr.io/SanthoshBR-30/microservices-demo/frontend:v0.10.4" already present on machine
 ```
 
 ## Install Argo Image Updater.
@@ -1456,97 +729,18 @@ Add the repo
 helm repo add argo https://argoproj.github.io/argo-helm
 ```
 
-> [!NOTE]
->
->## Argo CD Image Updater – GitHub & Secret Requirements
->
->Argo CD Image Updater can work in **two different modes**:
->
->1. **Live-state update (Argo CD API mode)**
->2. **Git write-back mode (true GitOps)**
->
->The **secrets and permissions required depend on the mode you choose**.
->
->---
->
->## Current Setup: ImageUpdater CRD + `newest-build` (NO Git write-back)
->
->### What we are using ?
->
->- **ImageUpdater CRD**
->- `updateStrategy: newest-build`
->- **No `writeBack.method: git`**
->- Images updated via **Argo CD API**
->- Helm values updated **in live state only**
->
->### Flow
->
->```
->CI pushesimage → GHCR
->        ↓
->ImageUpdater detects newestimage
->        ↓
->ImageUpdater patches Argo CD Application (K8s API)
->        ↓
->Argo CD deploys newimage
->```
+## Argo CD Image Updater: GHCR and Git write-back
 
+The checked-in `ImageUpdater` configuration follows the newest `sha-<commit>` tag for each service and writes changes back to branch `main`.
 
+Create a `kubernetes.io/dockerconfigjson` Secret named `ghcr-creds` in namespace `argocd` out of band if GHCR package access requires authentication. The repository references this Secret but contains no token or password.
 
-## If Your Repo Is Private
+Git write-back separately requires write access to this GitHub repository. Provide that access through Argo CD repository credentials; the GHCR pull Secret does not grant Git write permissions. Do not commit Git credentials.
 
-As discussed argocd-image-updater needs permission to your github repo so that it can create update to the value files or push/pull new changes . **(Optional In this Case , Do this if its a private repo)**
-
-- You can use the same PAT which you used for CI, or else create a classic token with the below permission.
-    
-    ```bash
-    read:packages
-    write:pacakges
-    ```
-    
-    Then, create a secret and store the PAT and user name.
-    
-    ```bash
-    kubectl create secret docker-registry ghcr-secret \
-      --docker-server=ghcr.io \
-      --docker-username=YOUR_USERNAME \
-      --docker-password=YOUR_GITHUB_PAT \
-      -n argocd
-    ```
-    
-    Configure ArgoCD to Use That Secret
-    
-    ```bash
-    helm show values argo/argocd-image-updater --version 1.0.5 > argo-image-updater-values-1.0.5.yaml
-    ```
-    
-    Add the below configs in the `registries` section
-    
-    `vi argo-image-updater-values-1.0.5.yaml`
-    
-    ```bash
-    registries:
-        - name: ghcr
-          api_url: https://ghcr.io
-          prefix: ghcr.io
-          credentials: pullsecret:argocd/ghcr-secret
-    ```
-    
-
-Install the chart:
+Install the image updater with the checked-in values:
 
 ```bash
-helm install argocd-image-updater argo/argocd-image-updater -f argo-image-updater-values-1.0.5.yaml -n argocd --version 1.0.5
-```
-
-</aside>
-
-In our case the repo is public so its not required.
-
-Install the chart:
-
-```bash
-helm install argocd-image-updater argo/argocd-image-updater -n argocd --version 1.0.5
+helm install argocd-image-updater argo/argocd-image-updater -f argocd/argo-image-updater-values-1.0.5.yaml -n argocd --version 1.0.5
 ```
 
 Make sure its running:
@@ -1565,84 +759,13 @@ argo-cd-argocd-server-d5cb45b88-pcxfg                       1/1     Running   0 
 argocd-image-updater-controller-684b4bd5f9-5w6xf            1/1     Running   0          34s
 ```
 
-Add `imageupdater` CR
-
-`image-updater.yaml`
+The `ImageUpdater` resource is maintained in `argocd/image-updater.yaml`. Apply it with:
 
 ```bash
-apiVersion: argocd-image-updater.argoproj.io/v1alpha1
-kind: ImageUpdater
-metadata:
-  name: boutique-image-updater
-  namespace: argocd
-spec:
-  namespace: argocd
-  applicationRefs:
-    - namePattern: "boutique-*"
-
-      commonUpdateSettings:
-        updateStrategy: "newest-build"
-        allowTags: "regexp:^sha-[a-f0-9]{7,40}$"
-
-      images:
-        - alias: adservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/adservice
-
-        - alias: cartservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/cartservice
-
-        - alias: checkoutservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/checkoutservice
-
-        - alias: currencyservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/currencyservice
-
-        - alias: emailservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/emailservice
-
-        - alias: frontend
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/frontend
-
-        - alias: paymentservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/paymentservice
-
-        - alias: productcatalogservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/productcatalogservice
-
-        - alias: recommendationservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/recommendationservice
-
-        - alias: shippingservice
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/shippingservice
-
-        - alias: loadgenerator
-          imageName: ghcr.io/laxmikantagiri/microservices-demo/loadgenerator
+kubectl apply -f argocd/image-updater.yaml
 ```
 
-Apply it:
-
-```bash
-kubectl apply -f image-updater.yaml
-```
-
-Verify:
-
-```bash
-kubectl get imageupdater -n argocd
-
-NAME                     AGE
-boutique-image-updater   13s
-```
-
-Head to ArgoCD UI , and in separte tab run the CI pipeline or trigger it via chnaging the code you should see updated images automaticaaly picked. in ArgoCD
-
-![image.png](docs/images/image%204.png)
-
-![image.png](docs/images/image%205.png)
-
-Access the website `app.devopsdock.site`
-
-It should be accessible.
+After the CI workflow publishes a `sha-<commit>` image, verify the ImageUpdater and Argo CD Application status. When synced, the Boutique site is available at `http://app.localtest.me`.
 
 # Observability
 
@@ -2104,228 +1227,15 @@ You sill see both the resolved and firing alerts as we have set `resolved=true`
 
 ![image.png](docs/images/image%2019.png)
 
-### Now Lets Expose the **`Grafana`** and **`Prometheus`** and access the UI of them
+### Access monitoring services
 
-The helm chart doesn’t include the HTTProute and and the targetconfiguration in its template . So we will add them by writing the manifest file and manage externally.
-
-Create a file in the `observability` directory
-
-**`HTTProute-grafana.yaml`**
-
-```bash
-apiVersion: gateway.networking.k8s.io/v1beta1
-kind: HTTPRoute
-metadata:
-  name: grafana-route
-  namespace: monitoring
-spec:
-  hostnames:
-    - "grafana.devopsdock.site"
-  parentRefs:
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: http
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: https
-  rules:
-  - backendRefs:
-    - name: kube-prometheus-stack-grafana
-      port: 80
-```
-
-Use the service name and port in the backend refs.
-
-**`target-grp-grafana.yaml`**
-
-```bash
-apiVersion: gateway.k8s.aws/v1beta1
-kind: TargetGroupConfiguration
-metadata:
-  name: grafana-tg-config
-  namespace: monitoring
-spec:
-  targetReference:
-    name: kube-prometheus-stack-grafana 
-  defaultConfiguration:
-    targetType: ip
-
-```
-
-Apply both the files
-
-```bash
-kubectl apply -f HTTProute-grafana.yaml
-kubectl apply -f target-grp-grafana.yaml
-```
-
-Wait for few momments, Sometimes it takes a bit time to update.
-
-Then access it in your browser.
-
-![image.png](docs/images/image%2020.png)
-
-Get Grafana 'admin' user password by running:
-
-```bash
-kubectl --namespace monitoring get secrets kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo
-```
-
-![image.png](docs/images/image%2021.png)
-
-You can see all the available metrices in the “Drilldown” section
-
-![image.png](docs/images/image%2022.png)
-
-Explore the precreated Dashboards
-
-![image.png](docs/images/image%2023.png)
-
-Check the graph pod and node wise
-
-![image.png](docs/images/image%2024.png)
-
-Now similarly lets expose the `Prometheus`:
-
-create another set of httproute and targetgroupconfiguration for preometheus.
-
-**`HTTProute-prometheus.yaml`**
-
-```bash
-apiVersion: gateway.networking.k8s.io/v1beta1
-kind: HTTPRoute
-metadata:
-  name: prometheus-route
-  namespace: monitoring
-spec:
-  hostnames:
-    - "prometheus.devopsdock.site"
-  parentRefs:
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: http
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: https
-  rules:
-  - backendRefs:
-    - name: kube-prometheus-stack-prometheus
-      port: 9090
-```
-
-**`target-grp-prometheus.yaml`**
-
-```bash
-apiVersion: gateway.k8s.aws/v1beta1
-kind: TargetGroupConfiguration
-metadata:
-  name: prometheus-tg-config
-  namespace: monitoring
-spec:
-  targetReference:
-    name: kube-prometheus-stack-prometheus 
-  defaultConfiguration:
-    targetType: ip
-```
-
-Now apply both the files:
-
-```bash
-kubectl apply -f HTTProute-prometheus.yaml
-kubectl apply -f target-grp-prometheus.yaml
-```
-
-Verify:
-
-```bash
-kubectl  get targetgroupconfiguration -n monitoring
-
-NAME                   SERVICE-NAME                       AGE
-grafana-tg-config      kube-prometheus-stack-grafana      32m
-prometheus-tg-config   kube-prometheus-stack-prometheus   44s
-
-```
-
-```bash
-kubectl get httproute -n monitoring
-
-NAME               HOSTNAMES                   AGE
-grafana-route      ["grafana.devopsdock.site"]      30m
-prometheus-route   ["prometheus.devopsdock.site"]   41s
-```
-
-Head to the browser and access it:
-
-![image.png](docs/images/image%2025.png)
-
-Check all the availble metrices
-
-![image.png](docs/images/image%2026.png)
-
-![image.png](docs/images/image%2027.png)
+The optional monitoring HTTPRoutes are in `observability/HTTProute-grafana.yaml` and `observability/HTTProute-prometheus.yaml`. They use the shared `main-gateway` and are available at `grafana.localtest.me` and `prometheus.localtest.me`; each route includes the expected Service name and port for verification.
 
 ## 2. Logging
 
-- we will use elasticsearch for logsstore, filebeat for log shipping and kibana for the visualization.
+- Elasticsearch stores logs, Filebeat ships them, and Kibana provides visualization.
 
-```
-NOTE: We need the EBS csi driver EKS addon for elasticsearch to dynamically provision an EBS volume.
-```
-
-You can follow the below steps for EBS csi driver installation:
-
-Add the addon if not added through terraform:
-
-```bash
-aws eks describe-addon-versions --addon-name aws-ebs-csi-driver
-```
-
-List all the addons to verify:
-
-```bash
-aws eks list-addons --cluster-name <cluster name>
-```
-
-
-
-Create an IAM role and attach a policy. AWS maintains an AWS managed policy or you can create your own custom policy. You can create an IAM role and attach the AWS managed policy with the following command. Replace `*my-cluster*` with the name of your cluster. The command deploys an AWS CloudFormation stack that creates an IAM role and attaches the IAM policy to it.
-
-Run:
-
-```bash
-eksctl create iamserviceaccount \
-   --cluster my-cluster \
-   --namespace kube-system \
-   --name ebs-csi-controller-sa \
-   --attach-policy-arn arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy \
-   --override-existing-serviceaccounts \
-   --approve
-```
-Make sure EBS csi driver is added. 
-Take the role name from the cloudformation template output.
-```
-eksctl create addon --cluster terraform-cluster --name aws-ebs-csi-driver --version latest \
-    --service-account-role-arn arn:aws:iam::224075521056:role/eksctl-terraform-cluster-addon-iamserviceacco-Role1-AXN8WDL6k09R --force
-```
-make sure all the pods are running:
-
-```bash
-kubectl get pods -n kube-system | grep ebs
-
-ebs-csi-controller-5b7d5799f-4tqhp             6/6     Running   0          18s
-ebs-csi-controller-5b7d5799f-5tsbr             6/6     Running   0          18s
-ebs-csi-node-99j8w                             3/3     Running   0          26m
-ebs-csi-node-g2q2f                             3/3     Running   0          26m
-
-```
+The ECK values use k3s `local-path` storage. No cloud storage driver or cloud identity setup is required.
 
 Create a namespace:
 
@@ -2342,39 +1252,7 @@ helm repo add elastic https://helm.elastic.co
 helm install eck-operator elastic/eck-operator --version 3.3.0 -n logging
 ```
 
-Create a storageclass so that elastic search can dynamically provision volume in AWS.
-
- **vi `observability/storageclass.yaml`** 
-
-```
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: ebs-aws
-  annotations:
-    storageclass.kubernetes.io/is-default-class: "true"
-provisioner: ebs.csi.aws.com
-reclaimPolicy: Delete
-volumeBindingMode: WaitForFirstConsumer
-```
-
-apply the yaml file.
-
-```bash
-kubectl apply -f observability/storageclass.yaml 
-```
-
-See the storage class, you should see 2 storage classes
-
-one is default another one we just have created and set to default.
-
-```bash
-kubectl  get storageclass
- 
-NAME                PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
-ebs-aws (default)   ebs.csi.aws.com         Delete          WaitForFirstConsumer   false                  6s
-gp2                 kubernetes.io/aws-ebs   Delete          WaitForFirstConsumer   false 
-```
+Use the k3s default `local-path` StorageClass for Elastic data; do not install another StorageClass.
 
 ### Now Lets install the ECK- Components which the operator will manage:
 
@@ -2387,6 +1265,8 @@ Run:
 ```bash
 helm install eck-elasticsearch elastic/eck-elasticsearch --version 0.18.0 -n logging
 ```
+
+The chart's default Elasticsearch resource is a single node with a 2Gi memory limit and a 1Gi PVC. ECK sizes the JVM heap to about half the container memory limit; the PVC uses the cluster's default `local-path` StorageClass.
 
 Make sure its running:
 
@@ -2404,21 +1284,11 @@ You can check the CR as well:
 kubectl get elasticsearch -n logging
 ```
 
-Additionally you can check the EBS csi driver has donne its job , its dynamically provisioned a volume and attched to that pod
-
-```bash
-kubectl get pv
-
-NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                                       STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
-pvc-f1441351-e44e-4c1b-a28f-fa9d636b5dfb   1Gi        RWO            Delete           Bound    logging/elasticsearch-data-eck-elasticsearch-es-default-0   ebs-aws        <unset>                          110s
-
-```
-
 ```bash
 kubectl  get pvc -n logging
 
 NAME                                                STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-elasticsearch-data-eck-elasticsearch-es-default-0   Bound    pvc-f1441351-e44e-4c1b-a28f-fa9d636b5dfb   1Gi        RWO            ebs-aws        <unset>                 3m39s
+elasticsearch-data-eck-elasticsearch-es-default-0   Bound    <pvc-name>                                 1Gi        RWO            local-path     <unset>                 <age>
 
 ```
 
@@ -2517,7 +1387,6 @@ config:
                   symlinks: true
               file_identity.fingerprint: {}
   processors:
-   - add_cloud_metadata: {}
    - add_host_metadata: {}
 
 secureSettings: []
@@ -2658,82 +1527,10 @@ eck-kibana-kb-649c97899-2xn6p    1/1     Running   0          2m52s
 elastic-operator-0               1/1     Running   0          8h
 ```
 
-Lets create an `httproute` and `targetgroupconfiguration` for kibana so that we can expose it through gatewayAPI
-
-**`observability/HTTProute-kibana.yaml`**
-
-```bash
-apiVersion: gateway.networking.k8s.io/v1beta1
-kind: HTTPRoute
-metadata:
-  name: kibana-route
-  namespace: logging
-spec:
-  hostnames:
-    - "kibana.devopsdock.site"
-  parentRefs:
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: http
-  - group: gateway.networking.k8s.io
-    namespace: default
-    kind: Gateway
-    name: app-alb-gateway
-    sectionName: https
-  rules:
-  - backendRefs:
-    - name: eck-kibana-kb-http
-      port: 5601
-```
-
-Take the `backendRefs` in `httproute` and `targetReference` in `targetgroupconfiguration` from the service:
-
-```bash
-kubectl get svc -n logging
-
-NAME                                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
-eck-elasticsearch-es-default         ClusterIP   None             <none>        9200/TCP   8h
-eck-elasticsearch-es-http            ClusterIP   172.20.122.122   <none>        9200/TCP   8h
-eck-elasticsearch-es-internal-http   ClusterIP   172.20.45.237    <none>        9200/TCP   8h
-eck-elasticsearch-es-transport       ClusterIP   None             <none>        9300/TCP   8h
-eck-kibana-kb-http                   ClusterIP   172.20.132.127   <none>        5601/TCP   11m
-elastic-operator-webhook             ClusterIP   172.20.227.48    <none>        443/TCP    9h
-
-```
-
-Docs: [https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/gateway/customization/#customizing-services-target-groups-using-targetgroupconfiguration-crd](https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/gateway/customization/#customizing-services-target-groups-using-targetgroupconfiguration-crd)
-
-**`observability/target-grp-kibana.yaml`**
-
-Dont forget to add health check
-
-```bash
-apiVersion: gateway.k8s.aws/v1beta1
-kind: TargetGroupConfiguration
-metadata:
-  name: kibana-tg-config
-  namespace: logging
-spec:
-  targetReference:
-    name: eck-kibana-kb-http 
-  defaultConfiguration:
-    targetType: ip
-    protocol: HTTPS
-    healthCheckConfig:
-      healthCheckProtocol: HTTPS
-      healthCheckPath: /api/status
-```
-
-Now apply the files:
+The existing HTTPRoute sends `kibana.localtest.me` through the shared `main-gateway` to the ECK Kibana service. Apply it with:
 
 ```bash
 kubectl apply -f observability/HTTProute-kibana.yaml
-```
-
-```bash
-kubectl apply -f observability/target-grp-kibana.yaml
 ```
 
 Verify:
@@ -2741,16 +1538,10 @@ Verify:
 ```bash
 kubectl get httproute -n logging
 NAME           HOSTNAMES               AGE
-kibana-route   ["kibana.devopsdock.site"]   74s
+kibana-route   ["kibana.localtest.me"]   <age>
 ```
 
-```bash
-kubectl get targetgroupconfiguration -n logging
-NAME               SERVICE-NAME         AGE
-kibana-tg-config   eck-kibana-kb-http   85s
-```
-
-Head to the browser and access you kibana UI using the host name “`kibana.dsvault.in`”
+Head to the browser and access the Kibana UI at `http://kibana.localtest.me`.
 
 ![image.png](docs/images/image%2028.png)
 
@@ -3138,15 +1929,7 @@ Same HPA structure, just change `name`.
 ---
 
 # CleanUp
-Delete the load balancer and its security groups first in the UI.
-
-then,
-
-Run in the local machine (Where you intially ran terraform):
-
-```bash
-terraform destroy -auto-approve
-```
+Remove locally managed workloads through Argo CD or by deleting only the specific manifests you applied. The shared Gateway and cluster components are managed outside this application.
 ---
 ---
 ---
@@ -3184,13 +1967,13 @@ echo <TOKEN> | docker login ghcr.io \
 Tag/Retag your image:
 
 ```bash
-docker tag us-central1-docker.pkg.dev/google-samples/microservices-demo/adservice:v0.10.4 ghcr.io/laxmikantagiri/microservices-demo/adservice:v0.10.4
+docker tag ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4 ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4
 ```
 
 Push the image:
 
 ```bash
-  docker push ghcr.io/laxmikantagiri/microservices-demo/adservice:v0.10.4 
+  docker push ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4
 ```
 </details>
 
@@ -3255,7 +2038,7 @@ oci://ghcr.io/<OWNER>/charts/onlineboutique
 Example:
 
 ```
-oci://ghcr.io/laxmikanta/charts/onlineboutique
+oci://ghcr.io/SanthoshBR-30/charts/onlineboutique
 ```
 
 Do :
@@ -3267,14 +2050,14 @@ helm package .
 You will see the package will get created with `.tgz`  format
 
 ```bash
-ubuntu@ip-10-0-101-164:~/Production-Grade_GitOps-Driven_Microservices-Demo/helm-chart$ ls
+ubuntu@ip-10-0-101-164:~/gitops-microservices-k3s/helm-chart$ ls
 Chart.yaml  README.md  onlineboutique-0.10.4.tgz  templates  values.yaml
 ```
 
 Push to the repository:
 
 ```bash
-helm push onlineboutique-0.10.4.tgz oci://ghcr.io/laxmikantagiri
+helm push onlineboutique-0.10.4.tgz oci://ghcr.io/SanthoshBR-30
 ```
 
 Now you can directly install the package using the below command
@@ -3282,7 +2065,7 @@ Now you can directly install the package using the below command
 (Make sure its public)
 
 ```bash
-helm install boutique oci://ghcr.io/laxmikantagiri/onlineboutique --version 0.10.4
+helm install boutique oci://ghcr.io/SanthoshBR-30/onlineboutique --version 0.10.4
 ```
 </details>
 

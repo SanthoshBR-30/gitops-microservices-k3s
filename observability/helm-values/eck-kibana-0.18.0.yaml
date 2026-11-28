@@ -45,6 +45,18 @@ annotations: {}
 #
 count: 1
 
+podTemplate:
+  spec:
+    containers:
+      - name: kibana
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            cpu: 500m
+            memory: 1Gi
+
 # Reference to ECK-managed Elasticsearch resource.
 #
 elasticsearchRef:
@@ -125,8 +137,7 @@ monitoring: {}
 #
 # ref: https://www.elastic.co/guide/en/kibana/current/settings.html
 #
-# Each Cloud Service Provider has different requirements for setting up Ingress. Some links to common documentation are:
-# - AWS: https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html
+# Each ingress controller has different requirements; this chart's Ingress is disabled.
 # - GCP: https://cloud.google.com/kubernetes-engine/docs/concepts/ingress
 # - Azure: https://learn.microsoft.com/en-us/azure/aks/app-routing
 # - Nginx: https://kubernetes.github.io/ingress-nginx/
@@ -149,10 +160,10 @@ ingress:
   #
   labels: {}
 
-  # Some ingress controllers require the use of a specific class name to route traffic to the correct controller, notably AKS and EKS, which
+  # Some ingress controllers require the use of a specific class name to route traffic to the correct controller, notably AKS, which
   # replaces the use of the 'kubernetes.io/ingress.class' annotation.
   #
-  # className: webapprouting.kubernetes.azure.com | alb
+  # className: webapprouting.kubernetes.azure.com
 
   # Ingress paths are required to have a corresponding path type. Defaults to 'Prefix'.
   #
@@ -176,12 +187,10 @@ ingress:
 
   # TLS defines whether TLS will be enabled on the Ingress resource.
   #
-  # *NOTE* Many Cloud Service Providers handle TLS in a custom manner, and as such, it is recommended to consult their documentation.
-  # Notably GKE and Nginx Ingress Controllers seems to respect the Ingress TLS settings, AKS and EKS ignore it.
+  # *NOTE* Many cloud providers handle TLS in a custom manner; consult your ingress controller documentation.
   #
   # - AKS:   https://learn.microsoft.com/en-us/azure/aks/app-routing-dns-ssl
   # - GKE:   https://cloud.google.com/kubernetes-engine/docs/concepts/ingress#options_for_providing_ssl_certificates
-  # - EKS:   https://aws.amazon.com/blogs/containers/serve-distinct-domains-with-tls-powered-by-acm-on-amazon-eks/
   # - Nginx: https://kubernetes.github.io/ingress-nginx/user-guide/tls/
   #
   # Kubernetes ingress TLS documentation:

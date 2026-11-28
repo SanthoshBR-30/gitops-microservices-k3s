@@ -3,12 +3,14 @@ kind: Kustomization
 
 resources:
   - microservices-extra-kube-manifests/HTTProute.yaml
-  - microservices-extra-kube-manifests/target-grp.yaml
+
+# Chart lives in this repo (./helm-chart). Chart.yaml name is onlineboutique;
+# kustomize loads the directory named below.
+helmGlobals:
+  chartHome: .
 
 helmCharts:
-  - name: onlineboutique
-    repo: oci://ghcr.io/laxmikantagiri
-    version: 0.10.4
+  - name: helm-chart
     releaseName: boutique-app
     namespace: boutique-app
     valuesFile: helm-chart/values.yaml

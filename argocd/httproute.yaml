@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argocd-route
+  namespace: argocd
+spec:
+  hostnames:
+    - argocd.localtest.me
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: main-gateway
+      namespace: envoy-gateway-system
+      sectionName: http
+  rules:
+    - backendRefs:
+        # verify service name/port: Helm release with nameOverride "argocd" serves HTTP on argocd-server:80
+        - name: argocd-server
+          port: 80
