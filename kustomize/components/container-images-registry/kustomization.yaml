@@ -15,27 +15,27 @@
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
-- name: ghcr.io/SanthoshBR-30/microservices-demo/adservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/adservice
   newName: CONTAINER_IMAGES_REGISTRY/adservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/cartservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/cartservice
   newName: CONTAINER_IMAGES_REGISTRY/cartservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/checkoutservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/checkoutservice
   newName: CONTAINER_IMAGES_REGISTRY/checkoutservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/currencyservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/currencyservice
   newName: CONTAINER_IMAGES_REGISTRY/currencyservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/emailservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/emailservice
   newName: CONTAINER_IMAGES_REGISTRY/emailservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/frontend
+- name: ghcr.io/santhoshbr-30/microservices-demo/frontend
   newName: CONTAINER_IMAGES_REGISTRY/frontend
-- name: ghcr.io/SanthoshBR-30/microservices-demo/loadgenerator
+- name: ghcr.io/santhoshbr-30/microservices-demo/loadgenerator
   newName: CONTAINER_IMAGES_REGISTRY/loadgenerator
-- name: ghcr.io/SanthoshBR-30/microservices-demo/paymentservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/paymentservice
   newName: CONTAINER_IMAGES_REGISTRY/paymentservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/productcatalogservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice
   newName: CONTAINER_IMAGES_REGISTRY/productcatalogservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/recommendationservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/recommendationservice
   newName: CONTAINER_IMAGES_REGISTRY/recommendationservice
-- name: ghcr.io/SanthoshBR-30/microservices-demo/shippingservice
+- name: ghcr.io/santhoshbr-30/microservices-demo/shippingservice
   newName: CONTAINER_IMAGES_REGISTRY/shippingservice
 - name: redis
   newName: CONTAINER_IMAGES_REGISTRY/redis

@@ -701,7 +701,7 @@ So whenever CI part is done and the image is pushed to the registry the same ima
 #currently using the the older version of the image "v0.10.4"
 kubectl describe po frontend-7dd5db5f5-xb7g8 -n boutique-app | grep "image"
 
-Normal  Pulled     51m   kubelet            spec.containers{server}: Container image "ghcr.io/SanthoshBR-30/microservices-demo/frontend:v0.10.4" already present on machine
+Normal  Pulled     51m   kubelet            spec.containers{server}: Container image "ghcr.io/santhoshbr-30/microservices-demo/frontend:v0.10.4" already present on machine
 ```
 
 ## Install Argo Image Updater.
@@ -1967,13 +1967,13 @@ echo <TOKEN> | docker login ghcr.io \
 Tag/Retag your image:
 
 ```bash
-docker tag ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4 ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4
+docker tag ghcr.io/santhoshbr-30/microservices-demo/adservice:v0.10.4 ghcr.io/santhoshbr-30/microservices-demo/adservice:v0.10.4
 ```
 
 Push the image:
 
 ```bash
-  docker push ghcr.io/SanthoshBR-30/microservices-demo/adservice:v0.10.4
+  docker push ghcr.io/santhoshbr-30/microservices-demo/adservice:v0.10.4
 ```
 </details>
 
@@ -2038,7 +2038,7 @@ oci://ghcr.io/<OWNER>/charts/onlineboutique
 Example:
 
 ```
-oci://ghcr.io/SanthoshBR-30/charts/onlineboutique
+oci://ghcr.io/santhoshbr-30/charts/onlineboutique
 ```
 
 Do :
@@ -2057,7 +2057,7 @@ Chart.yaml  README.md  onlineboutique-0.10.4.tgz  templates  values.yaml
 Push to the repository:
 
 ```bash
-helm push onlineboutique-0.10.4.tgz oci://ghcr.io/SanthoshBR-30
+helm push onlineboutique-0.10.4.tgz oci://ghcr.io/santhoshbr-30
 ```
 
 Now you can directly install the package using the below command
@@ -2065,7 +2065,7 @@ Now you can directly install the package using the below command
 (Make sure its public)
 
 ```bash
-helm install boutique oci://ghcr.io/SanthoshBR-30/onlineboutique --version 0.10.4
+helm install boutique oci://ghcr.io/santhoshbr-30/onlineboutique --version 0.10.4
 ```
 </details>
 

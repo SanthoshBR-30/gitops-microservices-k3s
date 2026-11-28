@@ -20,38 +20,38 @@
 # them to sha-<commit> tags produced by .github/workflows/microservice-ci.yaml.
 images:
   adservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/adservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/adservice
     # Overrides the image tag whose default is the chart appVersion.
     tag: v0.10.4
   cartservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/cartservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/cartservice
     tag: v0.10.4
   checkoutservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/checkoutservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/checkoutservice
     tag: v0.10.4
   currencyservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/currencyservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/currencyservice
     tag: v0.10.4
   emailservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/emailservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/emailservice
     tag: v0.10.4
   frontend:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/frontend
+    repository: ghcr.io/santhoshbr-30/microservices-demo/frontend
     tag: v0.10.4
   loadgenerator:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/loadgenerator
+    repository: ghcr.io/santhoshbr-30/microservices-demo/loadgenerator
     tag: v0.10.4
   paymentservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/paymentservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/paymentservice
     tag: v0.10.4
   productcatalogservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/productcatalogservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice
     tag: v0.10.4
   recommendationservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/recommendationservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/recommendationservice
     tag: v0.10.4
   shippingservice:
-    repository: ghcr.io/SanthoshBR-30/microservices-demo/shippingservice
+    repository: ghcr.io/santhoshbr-30/microservices-demo/shippingservice
     tag: v0.10.4
 
 serviceAccounts:
