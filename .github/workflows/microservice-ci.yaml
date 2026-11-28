@@ -39,13 +39,23 @@ jobs:
       # -------------------
       # Build Docker image (cached)
       # -------------------
+      - name: Resolve build context
+        id: ctx
+        run: |
+          SVC="${{ inputs.service }}"
+          if [ -f "src/$SVC/Dockerfile" ]; then
+            echo "path=src/$SVC" >> $GITHUB_OUTPUT
+          elif [ -f "src/$SVC/src/Dockerfile" ]; then
+            echo "path=src/$SVC/src" >> $GITHUB_OUTPUT
+          else
+            echo "No Dockerfile found for $SVC"; exit 1
+          fi
+
       - name: Build Image
         run: |
-          docker build \
-            --cache-from=type=gha \
-            --cache-to=type=gha,mode=max \
+          docker build --load \
             -t $IMAGE_NAME \
-            ./src/${{ inputs.service }}
+            ./${{ steps.ctx.outputs.path }}
 
       # -------------------
       # Security Scan (before push)
