@@ -3,6 +3,9 @@
 ok()  { echo "OK    $1"; }
 bad() { echo "FAIL  $1"; }
 
+# bail out early if the cluster is unreachable
+kubectl get nodes >/dev/null 2>&1 || { echo "FAIL  cluster unreachable (start it with: sudo systemctl start k3s, then wait ~2 min)"; exit 1; }
+
 # 1. node
 kubectl get nodes --no-headers 2>/dev/null | grep -q " Ready" && ok "node Ready" || bad "node not Ready (is k3s running?)"
 
