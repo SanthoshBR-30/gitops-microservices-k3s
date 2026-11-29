@@ -1,0 +1,8 @@
+config:
+  log.level: "debug"
+  git.user: argocd-image-updater
+  git.email: argocd-image-updater@users.noreply.github.com
+  registries:
+    - name: ghcr
+      api_url: https://ghcr.io
+      prefix: ghcr.io

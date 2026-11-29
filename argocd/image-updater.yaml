@@ -4,51 +4,68 @@ metadata:
   name: boutique-image-updater
   namespace: argocd
 spec:
-  namespace: argocd
-  # GHCR pull credentials: create a kubernetes.io/dockerconfigjson Secret named
-  # ghcr-creds in namespace argocd (docker login to ghcr.io). Do not commit a
-  # token or password. Helm values reference it as pullsecret:argocd/ghcr-creds.
   writeBackConfig:
     method: git
     gitConfig:
       branch: main
   applicationRefs:
     - namePattern: "boutique-*"
-
       commonUpdateSettings:
         updateStrategy: "newest-build"
         allowTags: "regexp:^sha-[a-f0-9]{7,40}$"
-
       images:
         - alias: adservice
           imageName: ghcr.io/santhoshbr-30/microservices-demo/adservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/adservice
         - alias: cartservice
           imageName: ghcr.io/santhoshbr-30/microservices-demo/cartservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/cartservice
         - alias: checkoutservice
           imageName: ghcr.io/santhoshbr-30/microservices-demo/checkoutservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/checkoutservice
         - alias: currencyservice
           imageName: ghcr.io/santhoshbr-30/microservices-demo/currencyservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/currencyservice
         - alias: emailservice
           imageName: ghcr.io/santhoshbr-30/microservices-demo/emailservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/emailservice
         - alias: frontend
           imageName: ghcr.io/santhoshbr-30/microservices-demo/frontend
-
-        - alias: paymentservice
-          imageName: ghcr.io/santhoshbr-30/microservices-demo/paymentservice
-
-        - alias: productcatalogservice
-          imageName: ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice
-
-        - alias: recommendationservice
-          imageName: ghcr.io/santhoshbr-30/microservices-demo/recommendationservice
-
-        - alias: shippingservice
-          imageName: ghcr.io/santhoshbr-30/microservices-demo/shippingservice
-
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/frontend
         - alias: loadgenerator
           imageName: ghcr.io/santhoshbr-30/microservices-demo/loadgenerator
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/loadgenerator
+        - alias: paymentservice
+          imageName: ghcr.io/santhoshbr-30/microservices-demo/paymentservice
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/paymentservice
+        - alias: productcatalogservice
+          imageName: ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/productcatalogservice
+        - alias: recommendationservice
+          imageName: ghcr.io/santhoshbr-30/microservices-demo/recommendationservice
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/recommendationservice
+        - alias: shippingservice
+          imageName: ghcr.io/santhoshbr-30/microservices-demo/shippingservice
+          manifestTargets:
+            kustomize:
+              name: ghcr.io/santhoshbr-30/microservices-demo/shippingservice
