@@ -47,6 +47,12 @@ alertmanager:
         memory: 128Mi
 
 grafana:
+  additionalDataSources:
+    - name: Loki-Provisioned
+      type: loki
+      access: proxy
+      url: http://loki.loki.svc.cluster.local:3100
+      isDefault: false
   resources:
     requests:
       cpu: 50m
