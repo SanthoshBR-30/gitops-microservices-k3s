@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - microservices-extra-kube-manifests/HTTProute.yaml
+  - scaling/frontend-hpa.yaml
 
 # Chart lives in this repo (./helm-chart). Chart.yaml name is onlineboutique;
 # kustomize loads the directory named below.
